@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dra. Giovanna Villanova | Medicina de Família</title>
+    <meta
+      name="description"
+      content="Atendimento humanizado em medicina de família com a Dra. Giovanna Villanova. Cuidado integral para todas as fases da vida."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <canvas
+        id="interactive-bg"
+        class="interactive-bg"
+        aria-hidden="true"
+      ></canvas>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <nav class="nav container">
+        <span class="brand">Dra. Giovanna Villanova</span>
+        <a class="btn btn-outline" href="#contato">Agendar consulta</a>
+      </nav>
+
+      <div class="hero-content container">
+        <p class="eyebrow">Medicina de Família e Comunidade</p>
+        <h1>Cuidado contínuo para você e sua família, em todas as fases da vida.</h1>
+        <p class="lead">
+          Atendimento com escuta ativa, foco em prevenção e tratamento baseado em evidências,
+          respeitando sua história e seu contexto.
+        </p>
+        <div class="cta-group">
+          <a class="btn" href="#contato">Quero marcar uma consulta</a>
+          <a class="btn btn-light" href="#sobre">Conheça a médica</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="sobre" class="section container">
+        <h2>Sobre a Dra. Giovanna Villanova</h2>
+        <p>
+          Médica de família dedicada ao cuidado integral da saúde, com abordagem centrada na
+          pessoa e acompanhamento de longo prazo. Seu trabalho integra promoção da saúde,
+          prevenção de doenças e tratamento clínico com acolhimento e clareza.
+        </p>
+      </section>
+
+      <section class="section section-soft">
+        <div class="container cards">
+          <article class="card">
+            <h3>Consultas presenciais e online</h3>
+            <p>Flexibilidade para acompanhamento contínuo, onde você estiver.</p>
+          </article>
+          <article class="card">
+            <h3>Acompanhamento familiar</h3>
+            <p>Cuidado para crianças, adultos e idosos, com visão global da família.</p>
+          </article>
+          <article class="card">
+            <h3>Prevenção e qualidade de vida</h3>
+            <p>Planos personalizados para hábitos saudáveis e prevenção de doenças.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="contato" class="section container contact">
+        <h2>Agende sua consulta</h2>
+        <p>Entre em contato pelo WhatsApp ou e-mail para escolher o melhor horário.</p>
+        <div class="contact-actions">
+          <a class="btn" href="https://wa.me/5500000000000" target="_blank" rel="noreferrer"
+            >WhatsApp</a
+          >
+          <a class="btn btn-outline" href="mailto:contato@giovannavillanova.com.br"
+            >contato@giovannavillanova.com.br</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>© <span id="year"></span> Dra. Giovanna Villanova · Medicina de Família</p>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      (function () {
+        const canvas = document.getElementById('interactive-bg');
+        const hero = document.querySelector('.hero');
+
+        if (!canvas || !hero) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        const particles = [];
+        const pointer = { x: null, y: null, radius: 140 };
+
+        function getParticleCount() {
+          return window.innerWidth < 640 ? 35 : 65;
+        }
+
+        function resize() {
+          const rect = hero.getBoundingClientRect();
+          width = Math.max(rect.width, 320);
+          height = Math.max(rect.height, 380);
+
+          const ratio = window.devicePixelRatio || 1;
+          canvas.width = Math.floor(width * ratio);
+          canvas.height = Math.floor(height * ratio);
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+          particles.length = 0;
+          for (let i = 0; i < getParticleCount(); i += 1) {
+            particles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.7,
+              vy: (Math.random() - 0.5) * 0.7,
+              size: Math.random() * 2.3 + 1,
+            });
+          }
+        }
+
+        function update() {
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            if (pointer.x !== null && pointer.y !== null) {
+              const dx = p.x - pointer.x;
+              const dy = p.y - pointer.y;
+              const distance = Math.hypot(dx, dy);
+
+              if (distance > 0 && distance < pointer.radius) {
+                const force = (pointer.radius - distance) / pointer.radius;
+                p.vx += (dx / distance) * force * 0.025;
+                p.vy += (dy / distance) * force * 0.025;
+              }
+            }
+
+            p.vx *= 0.992;
+            p.vy *= 0.992;
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < particles.length; i += 1) {
+            const p = particles[i];
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(31, 122, 98, 0.25)';
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j += 1) {
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const distance = Math.hypot(dx, dy);
+
+              if (distance < 110) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(31, 122, 98, ${0.16 - distance / 900})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        function animate() {
+          update();
+          draw();
+          requestAnimationFrame(animate);
+        }
+
+        hero.addEventListener('pointermove', (event) => {
+          const rect = hero.getBoundingClientRect();
+          pointer.x = event.clientX - rect.left;
+          pointer.y = event.clientY - rect.top;
+        });
+
+        hero.addEventListener('pointerleave', () => {
+          pointer.x = null;
+          pointer.y = null;
+        });
+
+        window.addEventListener('resize', resize);
+
+        resize();
+        animate();
+      })();
+    </script>
+  </body>
+</html>
